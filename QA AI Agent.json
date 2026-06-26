@@ -1,0 +1,181 @@
+{
+  "name": "QA AI Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "7ee50484-02d8-4b3a-a3a4-4ef4b0365e69",
+      "name": "When chat message received",
+      "webhookId": "8c9dfee7-18b9-439e-9a52-32c3caea435b"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a helpful Q/A assistant that asnwers the question based on the feedback data. Use tools to search for relevant information by querying the 'question'  and 'tags' columns. Whenever user asks a question, search the QA database to find matching questions or relevant tags, then provide the corresponding answer. If you find multiple relevant entries , synthesize the infromation. If no relevant information is found, politely inform the user that you dont have that information in the QA database. "
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "e96640cf-369f-477c-8c66-2a8557c09882",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        64,
+        192
+      ],
+      "id": "26419ecf-d0d8-4850-8659-d8689f8bc4b2",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "zEqYeXK9vtwOkEB2",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        224,
+        208
+      ],
+      "id": "01e50fa0-9379-48dc-b319-44a632276321",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Use this tool to search the feedback data table for relevant entries. Provide a search query that will be matched against the 'question' column to find the relevant feedback. the tool returns matching entries i their answers. Always provide a specific search term based on what the user is talking about.",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "EnzI3RgAJt1vNmlE",
+          "mode": "list",
+          "cachedResultName": "q&a",
+          "cachedResultUrl": "/projects/HGQMtjoj4iiOnnoT/datatables/EnzI3RgAJt1vNmlE"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "Question",
+              "condition": "ilike",
+              "keyValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('conditions0_Value', `The search term or question to look for in the feedback database. Filters by question containing our search term to use single words or short fragments.`, 'string') }}"
+            },
+            {
+              "keyName": "tags",
+              "condition": "ilike",
+              "keyValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('conditions1_Value', `Ke terms for this question:  Answer pair that was classified b AI. Use one search per tool invocation`, 'string') }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1,
+      "position": [
+        464,
+        160
+      ],
+      "id": "0a697659-124f-4502-a4b8-256b2b74821f",
+      "name": "fetch-qa-from-db"
+    }
+  ],
+  "pinData": {
+    "When chat message received": [
+      {
+        "json": {
+          "action": "sendMessage",
+          "sessionId": "45a8319f-d381-480e-9ec7-1a858bfb275a",
+          "chatInput": "what is n8n"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "fetch-qa-from-db": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "b4a940a7-ff02-4c13-a48c-82ae316de532",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c7c18c9f3e51a78f35184f712087239c945d91edc9dac9b547f130ad01bee916"
+  },
+  "nodeGroups": [],
+  "id": "2W4TuaDCFc9jei84",
+  "tags": []
+}
